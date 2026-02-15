@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Escape the Toxic City</title>
+<style>
+body {margin:0; font-family:Arial,sans-serif; color:white; text-align:center; background:#0a0a0a; overflow-x:hidden;}
+h1{margin-top:20px; text-shadow:0 0 20px red;}
+.container{margin-top:20px; animation:fadeIn 1s ease-in;}
+button{padding:12px 25px; margin:10px; font-size:16px; border:none; border-radius:25px; cursor:pointer; background:#111; color:cyan; box-shadow:0 0 15px cyan; transition:0.3s;}
+button:hover{background:cyan; color:black; box-shadow:0 0 25px cyan;}
+.hidden{display:none;}
+.timer, .lives, .letters{font-size:22px; margin-top:10px;}
+.timer{color:red; animation:pulse 1.5s infinite;}
+.lives{color:yellow; animation:pulse 1.5s infinite;}
+.letters{color:lime; font-weight:bold;}
+input{padding:8px;border-radius:5px;border:none;font-size:16px;}
+.drag-container{display:flex; justify-content:center; flex-wrap:wrap; margin-top:20px;}
+.drag-item{width:90px; height:90px; margin:10px; background:#444; display:flex; justify-content:center; align-items:center; cursor:grab; border-radius:10px; transition:0.3s; box-shadow:0 0 10px cyan; font-weight:bold;}
+.drag-item:hover{transform:scale(1.1); box-shadow:0 0 20px lime;}
+.bin{width:130px; height:130px; margin:10px; border:3px dashed cyan; display:flex; justify-content:center; align-items:center; border-radius:10px; transition:0.3s; font-weight:bold;}
+.bin:hover{background:rgba(0,255,255,0.2); box-shadow:0 0 20px cyan;}
+.correct{animation:glowGreen 0.5s;}
+.wrong{animation:shake 0.5s;}
+@keyframes glowGreen{0%{box-shadow:0 0 10px lime;}50%{box-shadow:0 0 25px lime;}100%{box-shadow:0 0 10px lime;}}
+@keyframes shake{0%{transform:translate(0);}25%{transform:translate(-5px);}50%{transform:translate(5px);}75%{transform:translate(-5px);}100%{transform:translate(0);}}
+@keyframes fadeIn{from{opacity:0;} to{opacity:1;}}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.5;}}
+#background{position:fixed; top:0; left:0; width:100%; height:100%; z-index:-1; background:linear-gradient(to bottom,#020202,#1a1a1a); animation:wave 20s infinite linear;}
+@keyframes wave{0%{background-position:0 0;}100%{background-position:100px 50px;}}
+</style>
+</head>
+<body>
+<div id="background"></div>
+<h1>&#128680; ESCAPE THE TOXIC CITY &#128680; &#10084;&#10084;</h1>
+<div class="timer" id="timer">Time: 500</div>
+<div class="lives" id="lives">Lives: &#10084;&#10084;&#10084;&#10084;&#10084;</div>
+<div class="letters" id="letters">Letters Collected: </div>
+
+<!-- Intro -->
+<div id="intro" class="container">
+<p>Year 2045. The city is flooded with polluted water. You are trapped inside the Water Control Center. Can you save the city?</p>
+<button onclick="startGame()">Start Mission</button>
+</div>
+
+<!-- Room1 -->
+<div id="room1" class="container hidden">
+<h2>Room 1: Contaminated Tank</h2>
+<p>Choose the first purification step:</p>
+<button onclick="room1('screening')">Screening</button>
+<button onclick="room1('sedimentation')">Sedimentation</button>
+<button onclick="room1('filtration')">Filtration</button>
+<button onclick="room1('chlorination')">Chlorination</button>
+<p id="r1msg"></p>
+</div>
+
+<!-- Room2 -->
+<div id="room2" class="container hidden">
+<h2>Room 2: pH Lab</h2>
+<p>Select the correct chemical to stabilize acidic water:</p>
+<button onclick="room2('lime')">Lime</button>
+<button onclick="room2('sulfuric')">Sulfuric Acid</button>
+<button onclick="room2('ammonia')">Ammonia</button>
+<button onclick="room2('chlorine')">Chlorine</button>
+<p id="r2msg"></p>
+</div>
+
+<!-- Room3 Quiz -->
+<div id="room3" class="container hidden">
+<h2>Room 3: Water Quiz</h2>
+<p>Select all correct statements:</p>
+<div id="r3buttons"></div>
+<p id="r3msg"></p>
+</div>
+
+<!-- Room4: Waste Sorting -->
+<div id="room4" class="container hidden">
+<h2>Room 4: Waste Sorting</h2>
+<p>Drag each waste item to the correct bin:</p>
+<div class="drag-container">
+  <div id="item1" class="drag-item" draggable="true">Plastic Bottle</div>
+  <div id="item2" class="drag-item" draggable="true">Glass Jar</div>
+  <div id="item3" class="drag-item" draggable="true">Food Waste</div>
+  <div id="item4" class="drag-item" draggable="true">Battery</div>
+  <div id="bin1" class="bin">Plastic</div>
+  <div id="bin2" class="bin">Glass</div>
+  <div id="bin3" class="bin">Organic</div>
+  <div id="bin4" class="bin">Hazardous</div>
+</div>
+<p id="r4msg"></p>
+</div>
+
+<!-- Room5 -->
+<div id="room5" class="container hidden">
+<h2>Room 5: Neutralization</h2>
+<p>Choose the correct chemical to neutralize acid:</p>
+<button onclick="room5('A')">Baking Soda</button>
+<button onclick="room5('B')">Salt</button>
+<button onclick="room5('C')">Sugar</button>
+<button onclick="room5('D')">Vinegar</button>
+<p id="r5msg"></p>
+</div>
+
+<!-- Room6 -->
+<div id="room6" class="container hidden">
+<h2>Room 6: Septic Tank Puzzle</h2>
+<p>Click the steps in correct order:</p>
+<button onclick="room6Click('screening')">Screening</button>
+<button onclick="room6Click('sedimentation')">Sedimentation</button>
+<button onclick="room6Click('digestion')">Anaerobic Digestion</button>
+<button onclick="room6Click('disinfection')">Disinfection</button>
+<p id="r6msg"></p>
+</div>
+
+<!-- Room7 -->
+<div id="room7" class="container hidden">
+<h2>Room 7: Water Sample Sorting</h2>
+<p>Drag contaminated water samples to the correct purification tanks!</p>
+<div class="drag-container">
+  <div id="sample1" class="drag-item" draggable="true">Plastic</div>
+  <div id="sample2" class="drag-item" draggable="true">Chemicals</div>
+  <div id="sample3" class="drag-item" draggable="true">Mud</div>
+  <div id="sample4" class="drag-item" draggable="true">Bacteria</div>
+  <div id="tank1" class="bin">Screening Tank</div>
+  <div id="tank2" class="bin">Chemical Tank</div>
+  <div id="tank3" class="bin">Sedimentation Tank</div>
+  <div id="tank4" class="bin">Disinfection Tank</div>
+</div>
+<p id="r7msg"></p>
+</div>
+
+<!-- Room8 -->
+<div id="room8" class="container hidden">
+<h2>Room 8: Final Code</h2>
+<p>Type letters collected: NICEGOOD</p>
+<input type="text" id="finalCode" placeholder="Type code here">
+<button onclick="room8()">Submit</button>
+<p id="r8msg"></p>
+</div>
+
+<!-- Room9 -->
+<div id="room9" class="container hidden">
+<h2>Room 9: Key Challenge</h2>
+<p>Click a key to reveal its mini-puzzle:</p>
+<button onclick="showPuzzle('A')">Key A</button>
+<button onclick="showPuzzle('B')">Key B</button>
+<button onclick="showPuzzle('C')">Key C</button>
+<button onclick="showPuzzle('D')">Key D</button>
+<div id="puzzleContainer"></div>
+<p id="r9msg"></p>
+</div>
+
+<!-- Win -->
+<div id="win" class="container hidden">
+<h2 style="color:lime;">🎉 CITY SAVED! 🎉</h2>
+<p>All water systems restored successfully.</p>
+</div>
+
+<script>
+// Timer & Lives
+let time=500,lives=5;
+let lettersCollected=[];
+document.getElementById("lives").innerHTML="Lives: "+'&#10084;'.repeat(lives);
+document.getElementById("letters").innerHTML="Letters Collected: "+lettersCollected.join('');
+let timerInterval=setInterval(()=>{
+  time--;
+  document.getElementById("timer").innerHTML="Time: "+time;
+  if(time<=0){clearInterval(timerInterval);alert("Time over! Game over!");location.reload();}
+},1000);
+function loseLife(amount=1){lives-=amount;document.getElementById("lives").innerHTML="Lives: " + '&#10084;'.repeat(lives);if(lives<=0){alert("All lives lost! Game over.");location.reload();}}
+
+// Room1
+function room1(choice){if(choice==='screening'){lettersCollected.push('N');nextRoom('room1','room2');}else{loseLife();document.getElementById("r1msg").innerHTML="Wrong!";}}
+
+// Room2
+function room2(choice){if(choice==='lime'){lettersCollected.push('I');nextRoom('room2','room3');}else{loseLife(2);document.getElementById("r2msg").innerHTML="Wrong! Big penalty!";}}
+
+// Room3 Quiz
+let quizOptions=[{id:'A',text:'Water is essential for life'},{id:'B',text:'All wastewater is safe to drink'},{id:'C',text:'Filtration removes some contaminants'},{id:'D',text:'Chemicals always make water dirty'}];
+let correctQuiz=['A','C'],selectedQuiz=[];
+let container=document.getElementById("r3buttons");container.innerHTML="";quizOptions.sort(()=>Math.random()-0.5).forEach(opt=>{let btn=document.createElement("button");btn.innerText=opt.text;btn.onclick=()=>room3(opt.id);container.appendChild(btn);});
+function room3(choice){if(selectedQuiz.includes(choice)) return; selectedQuiz.push(choice); if(!correctQuiz.includes(choice)) loseLife(); if(correctQuiz.every(v=>selectedQuiz.includes(v))){lettersCollected.push('C');nextRoom('room3','room4');}}
+
+// Room4 Drag
+let dragMap={'item1':'bin1','item2':'bin2','item3':'bin3','item4':'bin4'};
+document.querySelectorAll('#room4 .drag-item').forEach(item=>{item.addEventListener('dragstart',e=>{e.dataTransfer.setData('text',item.id);});});
+document.querySelectorAll('#room4 .bin').forEach(bin=>{bin.addEventListener('dragover',e=>{e.preventDefault();});bin.addEventListener('drop',e=>{let dragged=e.dataTransfer.getData('text');if(dragMap[dragged]===bin.id){lettersCollected.push(dragged[0].toUpperCase());document.getElementById("letters").innerHTML=lettersCollected.join('');document.getElementById(dragged).style.display='none';if(Object.keys(dragMap).every(k=>document.getElementById(k).style.display==='none')){nextRoom('room4','room5');}}else{loseLife();}});});
+
+// Room5
+function room5(choice){if(choice==='A'){lettersCollected.push('G');nextRoom('room5','room6');}else{loseLife();}}
+
+// Room6
+let r6Steps=['screening','sedimentation','digestion','disinfection'],r6Index=0;
+function room6Click(choice){if(choice===r6Steps[r6Index]){r6Index++;document.getElementById("r6msg").innerHTML="Correct step!";if(r6Index===r6Steps.length){lettersCollected.push('O');nextRoom('room6','room7');}}else{loseLife();document.getElementById("r6msg").innerHTML="Wrong step!";}}
+
+// Room7 Sorting
+let r7Map={'sample1':'tank1','sample2':'tank2','sample3':'tank3','sample4':'tank4'};
+document.querySelectorAll('#room7 .drag-item').forEach(item=>{item.addEventListener('dragstart',e=>{e.dataTransfer.setData('text',item.id);});});
+document.querySelectorAll('#room7 .bin').forEach(bin=>{bin.addEventListener('dragover',e=>{e.preventDefault();});bin.addEventListener('drop',e=>{let dragged=e.dataTransfer.getData('text');if(r7Map[dragged]===bin.id){lettersCollected.push('O');document.getElementById("letters").innerHTML=lettersCollected.join('');document.getElementById(dragged).style.display='none';if(Object.keys(r7Map).every(k=>document.getElementById(k).style.display==='none')){nextRoom('room7','room8');}}else{loseLife();}});});
+
+// Room8
+function room8(){let code=document.getElementById("finalCode").value.trim().toUpperCase();if(code==='NICEGOOD'){nextRoom('room8','room9');}else{loseLife();}}
+
+// Room9
+let puzzles={A:{q:"I have cities but no houses, rivers but no water, forests but no trees. What am I?",a:"map",solved:false},
+             B:{q:"I am always hungry, I must always be fed, the finger I touch will soon turn red. What am I?",a:"fire",solved:false},
+             C:{q:"I can fly but have no wings, I can cry but have no eyes. What am I?",a:"cloud",solved:false},
+             D:{q:"I am not alive but I grow, I don’t have lungs but I need air. What am I?",a:"fire",solved:false}};
+function showPuzzle(key){let c=puzzles[key];document.getElementById("puzzleContainer").innerHTML=`<p>${c.q}</p><input type='text' id='ans${key}'><button onclick="submitPuzzle('${key}')">Submit</button>`;}
+function submitPuzzle(key){let answer=document.getElementById(`ans${key}`).value.trim().toLowerCase();if(answer===puzzles[key].a){puzzles[key].solved=true;document.getElementById("r9msg").innerHTML="Key "+key+" solved!";document.getElementById("puzzleContainer").innerHTML="";}else{loseLife();document.getElementById("r9msg").innerHTML="Wrong answer for Key "+key+"!";}if(Object.values(puzzles).every(v=>v.solved)){document.getElementById("room9").classList.add("hidden");document.getElementById("win").classList.remove("hidden");clearInterval(timerInterval);}}
+
+function nextRoom(curr,next){document.getElementById(curr).classList.add("hidden");document.getElementById(next).classList.remove("hidden");}
+function startGame(){document.getElementById("intro").classList.add("hidden");document.getElementById("room1").classList.remove("hidden");}
+</script>
+</body>
+</html>
